@@ -44,6 +44,18 @@ session-planner hello 1am
 
 ---
 
+## Install as an Agent Skill
+
+Use SessionPlanner directly from Claude Code, Antigravity, Cursor, Codex, or any agent that supports `SKILL.md`:
+
+```bash
+npx skills add MahmoudMabrok/SessionPlanner
+```
+
+Or copy `skills/session-planner/` into your agent's skills directory (e.g. `~/.claude/skills/session-planner` or `~/.agents/skills/session-planner`).
+
+---
+
 ## Install as a Claude Code plugin
 
 ```
@@ -69,7 +81,7 @@ Then inside Claude Code:
 npx session-planner hello 1am
         │
         ▼
-bin/session-planner.js   (Node.js CLI)
+session-planner.js       (Node.js CLI)
         │
         ▼
 scripts/hello-scheduler.sh   (bash)
@@ -78,7 +90,7 @@ scripts/hello-scheduler.sh   (bash)
         ├── Offset:   4h (default)
         ├── Session:  9:00 pm  ← cron fires claude here
         │
-        └── 0 21 * * *  claude --print "Hello! It is now 1:00 am..."
+        └── 0 21 * * *  claude --print "Hello! It is now 9:00 pm. Session will greet you at 1:00 am."
 ```
 
 | Layer | What | Persists after terminal close? |
@@ -172,11 +184,31 @@ SessionPlanner/
 ├── scripts/
 │   └── hello-scheduler.sh         ← core scheduling logic
 ├── commands/
-│   └── hello.md                   ← command definition
+│   ├── hello.md                   ← /hello command definition
+│   ├── hello-list.md              ← /hello-list command definition
+│   └── hello-remove.md            ← /hello-remove command definition
+├── skills/
+│   └── session-planner/
+│       ├── SKILL.md               ← portable agent skill
+│       └── REFERENCE.md           ← detailed reference & troubleshooting
+├── docs/
+│   ├── index.html                 ← static landing page (ready for custom domain)
+│   ├── styles.css
+│   └── app.js
 ├── session-planner.js             ← npx / global CLI entry
 ├── package.json
+├── CHANGELOG.md
 └── README.md
 ```
+
+---
+
+## Hosting the landing page
+
+The static landing page lives in `docs/` with zero build step and zero external JS dependencies.
+
+- **GitHub Pages:** Settings → Pages → Source: `Deploy from a branch` → Branch `main` / `/docs`, then add your custom domain in Settings (or create `docs/CNAME`).
+- **Cloudflare Pages / Netlify / Vercel:** Point the publish directory to `docs` (no build command needed) and attach your domain.
 
 ---
 

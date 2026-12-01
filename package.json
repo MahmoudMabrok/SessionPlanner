@@ -1,6 +1,6 @@
 {
   "name": "session-planner",
-  "version": "1.1.6",
+  "version": "1.2.0",
   "description": "Schedule Hello! Claude Code sessions at specific times. Opens a session N hours before your chosen time.",
   "keywords": [
     "claude",
@@ -35,6 +35,7 @@
   "files": [
     "scripts/hello-scheduler.sh",
     "commands/",
+    "skills/",
     ".claude-plugin/",
     "session-planner.js",
     "README.md",

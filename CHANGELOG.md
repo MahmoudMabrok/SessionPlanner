@@ -5,6 +5,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.0] - 2026-12-01
+
+### Added
+- Agent skill at `skills/session-planner/SKILL.md` (with `REFERENCE.md`) compatible with Claude Code, Antigravity, Cursor, Codex, and `npx skills add`
+- Static landing page in `docs/` with interactive session timeline calculator, ready for custom-domain hosting (GitHub Pages, Cloudflare Pages, Netlify, Vercel)
+
+### Fixed
+- Fixed `HAS_CRONTAB: unbound variable` error when running `list`, `remove <time>`, or `remove --all` under `set -u`
+- Fixed `remove --all` and re-scheduling leaving orphaned macOS/desktop Linux cron job lines behind
+- Tightened `remove <time>` matching so removing a time like `2pm` does not accidentally remove `12pm` or `6pm`
+
+---
+
 ## [1.1.0] - 2026-04-04
 
 ### Added

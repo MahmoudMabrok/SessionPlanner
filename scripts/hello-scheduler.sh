@@ -24,6 +24,13 @@ LIST_MODE=false
 REMOVE_ALL=false
 REMOVE_TIME=""
 
+# crontab is not available on Windows/Git Bash — detect once and guard all calls
+if command -v crontab >/dev/null 2>&1; then
+  HAS_CRONTAB=true
+else
+  HAS_CRONTAB=false
+fi
+
 # ── colours (disabled when not a tty, e.g. inside cron) ──────────────────────
 if [[ -t 1 ]]; then
   RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -250,9 +257,10 @@ if $REMOVE_ALL; then
     exit 0
   fi
   tmp=$(mktemp)
-  ((crontab -l 2>/dev/null || true) || true) \
+  (crontab -l 2>/dev/null || true) \
     | grep -v "# session-planner" \
     | grep -v "session-planner" \
+    | grep -v "Hello! It is now.*Session will greet you at" \
     > "$tmp" || true
   cat "$tmp" | crontab -; rm -f "$tmp"
   echo -e "${GREEN}✓${RESET} All scheduled Claude sessions removed."
@@ -269,9 +277,9 @@ if [[ -n "$REMOVE_TIME" ]]; then
   parse_time "$REMOVE_TIME"
   TARGET_PRETTY=$(pretty_time "$PARSED_HOUR" "$PARSED_MIN")
   tmp=$(mktemp)
-  ((crontab -l 2>/dev/null || true) || true) \
-    | grep -v "# session-planner.*${TARGET_PRETTY}" \
-    | grep -v "Hello! It is now.*${TARGET_PRETTY}" \
+  (crontab -l 2>/dev/null || true) \
+    | grep -v "# session-planner:.*→ greeting at ${TARGET_PRETTY} (" \
+    | grep -v "Session will greet you at ${TARGET_PRETTY}\." \
     > "$tmp" || true
   cat "$tmp" | crontab -; rm -f "$tmp"
   echo -e "${GREEN}✓${RESET} Removed Claude session for ${BOLD}${TARGET_PRETTY}${RESET}."
@@ -295,13 +303,6 @@ UNAME_PATH=$(which uname 2>/dev/null || echo "uname")
 OS_NAME=$("$UNAME_PATH")
 USER_SHELL="${SHELL:-/bin/bash}"
 
-# crontab is not available on Windows/Git Bash — detect once and guard all calls
-if command -v crontab >/dev/null 2>&1; then
-  HAS_CRONTAB=true
-else
-  HAS_CRONTAB=false
-fi
-
 # ── load crontab, strip existing session-planner entries ─────────────────────
 
 if ! $HAS_CRONTAB; then
@@ -311,9 +312,10 @@ if ! $HAS_CRONTAB; then
 fi
 
 tmp=$(mktemp)
-((crontab -l 2>/dev/null || true) || true) \
+(crontab -l 2>/dev/null || true) \
   | grep -v "# session-planner" \
   | grep -v "session-planner" \
+  | grep -v "Hello! It is now.*Session will greet you at" \
   > "$tmp" || true
 
 # ── process each time ─────────────────────────────────────────────────────────

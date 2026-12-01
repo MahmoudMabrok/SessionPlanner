@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SessionPlanner — Pre-Warm Your Claude Code Sessions</title>
+  <meta name="description" content="Schedule Claude Code sessions N hours before you start working so your usage window resets right when you need it. Works via npx CLI, Agent SKILL, or Claude Code plugin." />
+  <meta property="og:title" content="SessionPlanner — Pre-Warm Your Claude Code Sessions" />
+  <meta property="og:description" content="Eliminate idle waiting between Claude Code usage windows with automated cron pre-warming. CLI, Agent SKILL, and Claude Code plugin." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f131b'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23f59e0b' stroke-width='4'/%3E%3Cpath d='M32 20v12l8 6' fill='none' stroke='%2334d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14.5"></polyline>
+          </svg>
+        </span>
+        <span class="brand-name">SessionPlanner</span>
+        <span class="version-chip">v1.2.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#install">Install</a>
+        <a href="#commands">Commands</a>
+        <a href="https://github.com/MahmoudMabrok/SessionPlanner" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="pill">
+          <span class="dot"></span>
+          Open Source · macOS &amp; Linux · CLI, Agent SKILL &amp; Plugin
+        </div>
+        <h1>Start your Claude Code window <span class="gradient-text">before you even sit down.</span></h1>
+        <p class="hero-sub">
+          SessionPlanner automatically pre-opens Claude Code sessions <strong>N hours before</strong> your workday via persistent <code>cron</code> jobs—so when you hit a usage limit, your next reset is right around the corner.
+        </p>
+
+        <div class="hero-cmd" role="region" aria-label="Quick start command">
+          <span class="prompt">$</span>
+          <code id="hero-command">npx session-planner hello 9am</code>
+          <button class="copy-btn" data-copy="npx session-planner hello 9am" aria-label="Copy quick start command">Copy</button>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#calculator" class="btn btn-primary">Plan Your Schedule</a>
+          <a href="#install" class="btn btn-secondary">Install Agent SKILL</a>
+          <a href="https://www.npmjs.com/package/session-planner" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">View on npm ↗</a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric">
+            <strong>Zero idle wait</strong>
+            <span>Pre-warmed 5h windows</span>
+          </div>
+          <div class="metric">
+            <strong>Persistent cron</strong>
+            <span>Survives terminal close</span>
+          </div>
+          <div class="metric">
+            <strong>3-in-1 tool</strong>
+            <span>npx · SKILL.md · Plugin</span>
+          </div>
+          <div class="metric">
+            <strong>MIT License</strong>
+            <span>Zero runtime deps</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Session Hack -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">The Session Hack</span>
+          <h2>Turn 3-hour limit waits into seamless resets</h2>
+          <p>Claude Code tracks usage in rolling 5-hour windows starting from your first prompt. Opening the window early shifts the reset right into your morning flow.</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card compare-bad">
+            <div class="compare-header">
+              <span class="badge badge-muted">Without SessionPlanner</span>
+              <span class="compare-meta">Start at 9:00 AM</span>
+            </div>
+            <div class="timeline-track">
+              <div class="seg seg-work" style="left: 20%; width: 22%;">
+                <span>9–11am Work</span>
+              </div>
+              <div class="seg seg-wait" style="left: 42%; width: 34%;">
+                <span>11am–2pm Blocked (3h wait)</span>
+              </div>
+              <div class="seg seg-fresh" style="left: 76%; width: 24%;">
+                <span>2pm Reset</span>
+              </div>
+            </div>
+            <div class="timeline-axis">
+              <span>5am</span><span>9am</span><span>11am</span><span>2pm</span><span>5pm</span>
+            </div>
+            <p class="compare-note">Your window opens at 9:00 AM. Heavy coding hits the cap at 11:00 AM, leaving you locked out for 3 hours.</p>
+          </article>
+
+          <article class="compare-card compare-good">
+            <div class="compare-header">
+              <span class="badge badge-accent">With SessionPlanner (--offset 4h)</span>
+              <span class="compare-meta">Pre-opens at 5:00 AM</span>
+            </div>
+            <div class="timeline-track">
+              <div class="seg seg-warm" style="left: 0%; width: 20%;">
+                <span>5am Cron</span>
+              </div>
+              <div class="seg seg-work" style="left: 20%; width: 12%;">
+                <span>9–10am</span>
+              </div>
+              <div class="seg seg-fresh" style="left: 32%; width: 68%;">
+                <span>10am Fresh 5h Window → Flow State</span>
+              </div>
+            </div>
+            <div class="timeline-axis">
+              <span>5am</span><span>9am</span><span>10am</span><span>2pm</span><span>5pm</span>
+            </div>
+            <p class="compare-note">Cron sends a quiet <code>Hello!</code> at 5:00 AM. By 10:00 AM—just one hour into work—your quota resets cleanly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Calculator -->
+    <section id="calculator" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Interactive Planner</span>
+          <h2>Build your daily schedule</h2>
+          <p>Pick when you plan to start coding, tune your offset, and copy the exact command ready to paste into your terminal or Claude Code.</p>
+        </div>
+
+        <div class="calc-card">
+          <div class="calc-controls">
+            <div class="control-group">
+              <label class="control-label">Presets</label>
+              <div class="preset-row">
+                <button type="button" class="preset-btn" data-preset="9am" data-offset="4">Early Bird (9am)</button>
+                <button type="button" class="preset-btn active" data-preset="9am,2pm" data-offset="4">Split Day (9am, 2pm)</button>
+                <button type="button" class="preset-btn" data-preset="1am" data-offset="4">Night Owl (1am)</button>
+                <button type="button" class="preset-btn" data-preset="9am,2pm,6pm" data-offset="3">Full Day (9am, 2pm, 6pm)</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-group grow">
+                <label class="control-label" for="time-input">Target work times</label>
+                <form id="add-time-form" class="add-time-form">
+                  <input id="time-input" type="text" placeholder="e.g. 9am, 2:30pm, 14:00" autocomplete="off" />
+                  <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+                </form>
+                <p id="time-error" class="form-error" role="alert" hidden></p>
+                <div id="time-pills" class="pill-list" aria-live="polite"></div>
+              </div>
+
+              <div class="control-group offset-group">
+                <label class="control-label" for="offset-slider">
+                  Pre-open offset: <strong id="offset-value">4h</strong>
+                </label>
+                <input id="offset-slider" type="range" min="1" max="4" step="1" value="4" />
+                <div class="slider-ticks">
+                  <span>1h</span><span>2h</span><span>3h</span><span>4h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 24h visual timeline -->
+          <div class="day-visual">
+            <div class="day-visual-head">
+              <span>24-Hour Schedule Preview</span>
+              <div class="legend">
+                <span><i class="swatch swatch-cron"></i> Cron pre-open</span>
+                <span><i class="swatch swatch-target"></i> Work start</span>
+                <span><i class="swatch swatch-reset"></i> Window reset (+5h)</span>
+              </div>
+            </div>
+            <div id="day-bar" class="day-bar" aria-label="24-hour visual timeline"></div>
+            <div class="day-hours">
+              <span>12am</span><span>4am</span><span>8am</span><span>12pm</span><span>4pm</span><span>8pm</span><span>12am</span>
+            </div>
+          </div>
+
+          <!-- Generated table -->
+          <div class="schedule-table-wrap">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>Target Work Time</th>
+                  <th>Cron Pre-Opens</th>
+                  <th>Est. Reset (+5h)</th>
+                  <th>Cron Expression</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Generated commands -->
+          <div class="output-grid">
+            <div class="output-box">
+              <div class="output-label">
+                <span>Terminal / npx</span>
+                <button type="button" class="copy-btn" id="copy-cli-btn">Copy</button>
+              </div>
+              <pre><code id="cli-output">npx session-planner hello 9am 2pm</code></pre>
+            </div>
+            <div class="output-box">
+              <div class="output-label">
+                <span>Claude Code Plugin</span>
+                <button type="button" class="copy-btn" id="copy-plugin-btn">Copy</button>
+              </div>
+              <pre><code id="plugin-output">/session-planner:hello 9am 2pm</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Tabs -->
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Installation</span>
+          <h2>Use it however you work</h2>
+          <p>Run directly from your shell with <code>npx</code>, add it as a portable Agent SKILL, or install it as a Claude Code plugin.</p>
+        </div>
+
+        <div class="tabs-shell">
+          <div class="tab-bar" role="tablist" aria-label="Installation methods">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="npx">Terminal / npx</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="skill">Agent SKILL</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="plugin">Claude Code Plugin</button>
+          </div>
+
+          <div class="tab-panel active" id="tab-npx" role="tabpanel">
+            <p class="tab-desc">Zero installation required. Requires Node.js ≥ 14, Bash, and <code>cron</code>.</p>
+            <div class="code-block">
+              <button class="copy-btn" data-copy="npx session-planner hello 9am 2pm&#10;npx session-planner list&#10;npx session-planner remove --all">Copy</button>
+              <pre><code><span class="cm"># Schedule sessions (4h offset by default)</span>
+npx session-planner hello 9am 2pm
+
+<span class="cm"># Or install globally</span>
+npm install -g session-planner
+session-planner hello 9am --offset 2h</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-skill" role="tabpanel" hidden>
+            <p class="tab-desc">Install the portable <code>skills/session-planner/SKILL.md</code> so Claude Code, Antigravity, Cursor, or Codex can schedule and manage sessions on your behalf.</p>
+            <div class="code-block">
+              <button class="copy-btn" data-copy="npx skills add MahmoudMabrok/SessionPlanner">Copy</button>
+              <pre><code><span class="cm"># Install via skills CLI</span>
+npx skills add MahmoudMabrok/SessionPlanner
+
+<span class="cm"># Or copy directly into your agent skills folder</span>
+git clone https://github.com/MahmoudMabrok/SessionPlanner.git
+cp -r SessionPlanner/skills/session-planner ~/.claude/skills/</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-plugin" role="tabpanel" hidden>
+            <p class="tab-desc">Add slash commands (<code>/session-planner:hello</code>, <code>/session-planner:hello-list</code>, <code>/session-planner:hello-remove</code>) directly inside Claude Code.</p>
+            <div class="code-block">
+              <button class="copy-btn" data-copy="/plugin marketplace add MahmoudMabrok/SessionPlanner&#10;/plugin install session-planner@mahmoudmabrok-sessionplanner&#10;/reload-plugins">Copy</button>
+              <pre><code>/plugin marketplace add MahmoudMabrok/SessionPlanner
+/plugin install session-planner@mahmoudmabrok-sessionplanner
+/reload-plugins</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features & Commands -->
+    <section id="commands" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Capabilities</span>
+          <h2>Built for daily reliability</h2>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Persistent Cron Jobs</h3>
+            <p>Schedules live in your system <code>crontab</code> and survive terminal closes and reboots without keeping a daemon running.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Multi-Time Batching</h3>
+            <p>Pass as many target times as you want in one command—supports 12-hour (<code>9:30am</code>) and 24-hour (<code>14:30</code>) formats.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Native Alerts</h3>
+            <p>Opens a terminal window with your full shell environment and fires macOS <code>osascript</code> + sound alerts or Linux <code>notify-send</code>.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Live Countdowns</h3>
+            <p>Run <code>list</code> anytime to inspect every scheduled target, its pre-open time, offset, and exact <code>hh:mm:ss</code> countdown.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Surgical Cleanup</h3>
+            <p>Remove a single target with <code>remove 2pm</code> or wipe all SessionPlanner jobs with <code>remove --all</code> while keeping your other cron entries untouched.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Agent-Ready SKILL</h3>
+            <p>Includes a standards-compliant <code>SKILL.md</code> so your coding agent can plan, list, and cancel sessions from natural language.</p>
+          </div>
+        </div>
+
+        <div class="ref-table-card">
+          <h3>Command Reference</h3>
+          <div class="schedule-table-wrap">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>Command</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>npx session-planner hello 9am</code></td><td>Pre-open Claude 4 hours before 9:00 AM (at 5:00 AM)</td></tr>
+                <tr><td><code>npx session-planner hello 9am 2pm --offset 2h</code></td><td>Schedule multiple targets with a custom 2-hour offset</td></tr>
+                <tr><td><code>npx session-planner list</code></td><td>Show all scheduled sessions with live countdowns</td></tr>
+                <tr><td><code>npx session-planner remove 2pm</code></td><td>Cancel only the 2:00 PM target session</td></tr>
+                <tr><td><code>npx session-planner remove --all</code></td><td>Remove all SessionPlanner cron jobs cleanly</td></tr>
+                <tr><td><code>npx session-planner help</code></td><td>Display CLI usage and supported time formats</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Platform notes -->
+        <div class="platform-grid">
+          <div class="platform-card">
+            <h4>macOS</h4>
+            <p>Everything is pre-installed. Grant your terminal <strong>Full Disk Access</strong> under <em>System Settings → Privacy &amp; Security</em> so <code>crontab</code> can save without prompts.</p>
+          </div>
+          <div class="platform-card">
+            <h4>Linux</h4>
+            <p>Ensure <code>cron</code> / <code>cronie</code> is enabled. Install <code>libnotify-bin</code> for desktop notifications; headless servers automatically log to <code>~/.claude/session-planner.log</code>.</p>
+          </div>
+          <div class="platform-card">
+            <h4>Windows</h4>
+            <p>Native Windows lacks <code>cron</code>. Run SessionPlanner inside <strong>WSL 2</strong> (Ubuntu) with <code>cron</code> enabled for full support.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>SessionPlanner</strong>
+        <span>MIT License · Built by <a href="https://github.com/MahmoudMabrok" target="_blank" rel="noopener noreferrer">MahmoudMabrok</a></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/MahmoudMabrok/SessionPlanner" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.npmjs.com/package/session-planner" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://github.com/MahmoudMabrok/SessionPlanner/blob/main/skills/session-planner/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md</a>
+        <a href="https://github.com/MahmoudMabrok/SessionPlanner/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>Copied to clipboard</div>
+
+  <script src="app.js"></script>
+</body>
+</html>

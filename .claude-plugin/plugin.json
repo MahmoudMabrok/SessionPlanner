@@ -1,6 +1,6 @@
 {
   "name": "session-planner",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Schedule Hello! Claude Code sessions to maximize session duration.",
   "commands": [
     "./commands/hello.md",
