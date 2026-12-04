@@ -14,6 +14,10 @@ This tool helps maximize your Claude Code session duration by opening sessions a
 
 
 
+## Demo (30s)
+
+https://github.com/user-attachments/assets/2124191c-f522-4201-addd-0b57c3df9808
+
 ## The "Session Hack" Explained
 ![session_planner_hack_infographic_1775344203921](https://github.com/user-attachments/assets/55c788ed-e35d-4f23-85f6-9ddb79df940c)
 ![session_planner_hack_final_illustration_1775343574461](https://github.com/user-attachments/assets/b31971d5-eae6-49bf-8cbb-d938494045c6)
